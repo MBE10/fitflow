@@ -22,24 +22,42 @@ export default function RegisterScreen() {
   const { signUp } = useAuth();
 
   const handleRegister = async () => {
-    if (!email || !password || !username) {
-      setError('Fill in all fields');
-      return;
+  if (!email || !password || !username || !confirmPassword) {
+    setError('Fill in all fields');
+    return;
+  }
+
+  const emailRegex = /\S+@\S+\.\S+/;
+  if (!emailRegex.test(email)) {
+    setError('Enter a valid email');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    setError('Passwords do not match');
+    return;
+  }
+
+  if (password.length < 6) {
+    setError('Password must be at least 6 characters');
+    return;
+  }
+
+  setLoading(true);
+  setError(null);
+
+  try {
+    const result = await signUp(email, password, username);
+
+    if (result?.error) {
+      setError(result.error);
     }
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    const { error: authError } = await signUp(email, password, username);
-    if (authError) setError(authError);
+  } catch (e: any) {
+    setError(e?.message || 'Something went wrong');
+  } finally {
     setLoading(false);
-  };
+  }
+};
 
   return (
     <KeyboardAvoidingView

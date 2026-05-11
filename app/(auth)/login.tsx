@@ -19,18 +19,30 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
 
-  const handleLogin = async () => {
-    if (!email || !password) {
-      setError('Fill in all fields');
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    const { error: authError } = await signIn(email, password);
-    if (authError) setError(authError);
-    setLoading(false);
-  };
+const handleLogin = async () => {
+  if (!email || !password) {
+    setError('Fill in all fields');
+    return;
+  }
 
+  const cleanEmail = email.trim();
+  const cleanPassword = password;
+
+  setLoading(true);
+  setError(null);
+
+  try {
+    const result = await signIn(cleanEmail, cleanPassword);
+
+    if (result?.error) {
+      setError(result.error);
+    }
+  } catch (e: any) {
+    setError(e?.message || 'Something went wrong');
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
