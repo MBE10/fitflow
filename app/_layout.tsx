@@ -12,8 +12,7 @@ import {
   SpaceGrotesk_400Regular,
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
-import { SplashScreen } from 'expo-router';
-import { AuthProvider } from '@/contexts/AuthContext';
+import * as SplashScreen from 'expo-splash-screen';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -39,13 +38,13 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
+    <>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" />
         <Stack.Screen name="(drawer)" />
         <Stack.Screen name="+not-found" />
       </Stack>
+
       <StatusBar style="light" />
-    </AuthProvider>
+    </>
   );
 }
